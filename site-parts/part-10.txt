@@ -790,7 +790,8 @@ eMjRdQ+5qBGKZTsOS0mz2CEi0YqiWWCLueu+zO4QAZZlqVXGKzbyg7hGwmTBMIyu9kIL0FHY1N/kJmwo
           caption: m.caption || fallback.caption,
           note: m.note || fallback.note,
           secret: m.secret || fallback.secret,
-          img: m.img || ''
+          img: m.img || '',
+          timelineImg: m.timelineImg || fallback.timelineImg || ''
         };
       });
     }
