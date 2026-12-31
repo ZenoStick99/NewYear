@@ -181,6 +181,20 @@ if (novemberDropZone && novemberPhoto) {
         if (!html.includes('hero-top-photo-persistent-editor')) {
           html = html.replace('</body>', persistentEditor + '</body>');
         }
+        const embedded = frame.contentWindow.__EMBEDDED_UNIVERSE_PHOTOS__ || {};
+        const textEdits = {};
+        doc.querySelectorAll('[data-editable-text-id]').forEach(el => { textEdits[el.dataset.editableTextId] = el.textContent; });
+        const payloadData = { ...embedded, hero: slot.querySelector('img')?.src || '', textEdits };
+        const payload = '<scr' + 'ipt>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ' + JSON.stringify(payloadData).replace(/</g, '\\u003c') + ';</scr' + 'ipt>';
+        const marker = '<script>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ';
+        const payloadStart = html.indexOf(marker);
+        if (payloadStart >= 0) {
+          const payloadEnd = html.indexOf(';</script>', payloadStart);
+          if (payloadEnd >= 0) html = html.slice(0, payloadStart) + payload + html.slice(payloadEnd + 10);
+        } else {
+          html = html.replace('</head>', payload + '</head>');
+        }
+
         const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
         const a = doc.createElement('a');
         a.href = url;
