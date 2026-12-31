@@ -969,41 +969,29 @@ const novemberDropZone = document.getElementById('november-drop-zone');
 const novemberPhoto = document.getElementById('november-memory-photo');
 
 if (novemberDropZone && novemberPhoto) {
-
   function loadNovemberPhoto(file) {
     if (!file || !file.type.startsWith('image/')) return;
-
     const reader = new FileReader();
-
     reader.onload = () => {
-  novemberPhoto.setAttribute('src', reader.result);
-  novemberPhoto.style.display = 'block';
-  alert('November photo loaded! 💜');
-};
-
-reader.onerror = () => {
-  alert('Could not read this image. Please try another PNG.');
-};
-
+      novemberPhoto.setAttribute('src', reader.result);
+      novemberPhoto.style.display = 'block';
+      alert('November photo loaded! 💜');
+    };
+    reader.onerror = () => alert('Could not read this image. Please try another image.');
     reader.readAsDataURL(file);
   }
 
-  window.addEventListener('dragover', (e) => {
-    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
-      e.preventDefault();
-    }
-  }, true);
-
-  window.addEventListener('drop', (e) => {
+  novemberDropZone.addEventListener('dragover', e => {
+    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault();
+  });
+  novemberDropZone.addEventListener('drop', e => {
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-
     e.preventDefault();
-
- loadNovemberPhoto(e.dataTransfer.files[0]);else {
-  alert('Drop detected, but outside November frame!');
+    loadNovemberPhoto(e.dataTransfer.files[0]);
+  });
 }
-  }, true);
-}  if (saveUniverseFile) saveUniverseFile.addEventListener('click', () => {
+
+if (saveUniverseFile) saveUniverseFile.addEventListener('click', () => {
     try {
       const photos = { hero: STATE.heroImg || '', moments: STATE.moments.map(m => m.img || '') };
       const textEdits = {};
