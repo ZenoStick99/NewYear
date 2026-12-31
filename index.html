@@ -21,14 +21,15 @@ html,body{margin:0;min-height:100%;background:#0d0c15}
   try {
     const response = await fetch('./My_Little_Universe_Photos_Fixed.html', { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load the original page (' + response.status + ').');
-    let html = (await response.text()).replace(/\\r\\n/g, '\\n');
+    let html = (await response.text()).replace(/\r\n/g, '\n');
 
-    // Fix the malformed November drop handler BEFORE the browser parses/runs the page scripts.
-    const broken = "loadNovemberPhoto(e.dataTransfer.files[0]);else {\\n  alert('Drop detected, but outside November frame!');\\n}";
-    if (html.split(broken).length - 1 !== 1) {
-      throw new Error('The expected broken photo handler was not found exactly once.');
+    // Repair the malformed November drop handler without depending on whitespace.
+    const brokenHandler = /loadNovemberPhoto\(e\.dataTransfer\.files\[0\]\);\s*else\s*\{\s*alert\('Drop detected, but outside November frame!'\);\s*\}/g;
+    const matches = html.match(brokenHandler) || [];
+    if (matches.length !== 1) {
+      throw new Error('Expected one malformed November photo handler; found ' + matches.length + '.');
     }
-    html = html.replace(broken, 'loadNovemberPhoto(e.dataTransfer.files[0]);');
+    html = html.replace(brokenHandler, 'loadNovemberPhoto(e.dataTransfer.files[0]);');
 
     // Keep the cover photo independent from the 12-photo wreath.
     const oldHeroState = "    heroImg: '',";
