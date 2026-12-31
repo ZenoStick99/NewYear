@@ -22,6 +22,76 @@
     const stage = doc.querySelector('.hero-stage');
     if (!slot || !stage) return;
 
+    // Repair the uploaded page's malformed November drop handler before rerunning its main script.
+    const mainScript = Array.from(doc.scripts).find(s => s.textContent.includes('function hydrateUI()') && s.textContent.includes('const novemberDropZone'));
+    if (mainScript) {
+      const brokenNovember = `// November photo drag and drop
+const novemberDropZone = document.getElementById('november-drop-zone');
+const novemberPhoto = document.getElementById('november-memory-photo');
+
+if (novemberDropZone && novemberPhoto) {
+
+  function loadNovemberPhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+  novemberPhoto.setAttribute('src', reader.result);
+  novemberPhoto.style.display = 'block';
+  alert('November photo loaded! 💜');
+};
+
+reader.onerror = () => {
+  alert('Could not read this image. Please try another PNG.');
+};
+
+    reader.readAsDataURL(file);
+  }
+
+  window.addEventListener('dragover', (e) => {
+    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+      e.preventDefault();
+    }
+  }, true);
+
+  window.addEventListener('drop', (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+
+    e.preventDefault();
+
+ loadNovemberPhoto(e.dataTransfer.files[0]);else {
+  alert('Drop detected, but outside November frame!');
+}
+  }, true);
+}`;
+      const fixedNovember = `// November photo drag and drop — scoped only to the November photo frame.
+const novemberDropZone = document.getElementById('november-drop-zone');
+const novemberPhoto = document.getElementById('november-memory-photo');
+if (novemberDropZone && novemberPhoto) {
+  function loadNovemberPhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => { novemberPhoto.setAttribute('src', reader.result); novemberPhoto.style.display = 'block'; };
+    reader.onerror = () => alert('Could not read this image. Please try another one.');
+    reader.readAsDataURL(file);
+  }
+  ['dragenter','dragover'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
+  ['dragleave','drop'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
+  novemberDropZone.addEventListener('drop', e => { const file=e.dataTransfer?.files?.[0]; if(file) loadNovemberPhoto(file); });
+}`;
+      let repairedSource = mainScript.textContent;
+      if (repairedSource.includes(brokenNovember)) {
+        repairedSource = repairedSource.replace(brokenNovember, fixedNovember);
+        repairedSource = repairedSource.replace("    heroImg: '',", "    heroImg: document.querySelector('#cover-media-slot img')?.src || '',");
+        repairedSource = repairedSource.replace("renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg || firstUploaded, 'cover', 420, 420);", "renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg, 'cover', 420, 420);");
+        const repairedScript = doc.createElement('script');
+        repairedScript.textContent = repairedSource;
+        doc.body.appendChild(repairedScript);
+        mainScript.remove();
+      }
+    }
+
     const caption = doc.querySelector('.hero-polaroid-cap');
     if (caption) caption.textContent = 'Madamji & Zeno ♡';
 
