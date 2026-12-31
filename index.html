@@ -5,292 +5,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Little Universe — Madamji &amp; Zeno</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;background:#0d0c15}
-  #gift{display:block;width:100%;height:100%;min-height:100vh;border:0;background:#0d0c15}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0d0c15}
+#gift{display:block;width:100%;height:100vh;min-height:100vh;border:0;background:#0d0c15}
+#load-error{display:none;color:#f2dce8;font:14px/1.6 system-ui,sans-serif;text-align:center;padding:32px;max-width:620px;margin:12vh auto}
 </style>
 </head>
 <body>
-<iframe id="gift" title="My Little Universe" src="./My_Little_Universe_Photos_Fixed.html"></iframe>
+<div id="load-error" role="alert">The page couldn't load. Please refresh and try again.</div>
+<iframe id="gift" title="My Little Universe"></iframe>
 <script>
-(() => {
+(async () => {
   const frame = document.getElementById('gift');
-  frame.addEventListener('load', () => {
-    const doc = frame.contentDocument;
-    if (!doc) return;
-    const slot = doc.getElementById('cover-media-slot');
-    const stage = doc.querySelector('.hero-stage');
-    if (!slot || !stage) return;
+  const errorBox = document.getElementById('load-error');
+  try {
+    const response = await fetch('./My_Little_Universe_Photos_Fixed.html', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load the original page (' + response.status + ').');
+    let html = (await response.text()).replace(/\\r\\n/g, '\\n');
 
-    // Repair the uploaded page's malformed November drop handler before rerunning its main script.
-    const mainScript = Array.from(doc.scripts).find(s => s.textContent.includes('function hydrateUI()') && s.textContent.includes('const novemberDropZone'));
-    if (mainScript) {
-      const brokenNovember = `// November photo drag and drop
-const novemberDropZone = document.getElementById('november-drop-zone');
-const novemberPhoto = document.getElementById('november-memory-photo');
+    // Fix the malformed November drop handler BEFORE the browser parses/runs the page scripts.
+    const broken = "loadNovemberPhoto(e.dataTransfer.files[0]);else {\\n  alert('Drop detected, but outside November frame!');\\n}";
+    if (html.split(broken).length - 1 !== 1) {
+      throw new Error('The expected broken photo handler was not found exactly once.');
+    }
+    html = html.replace(broken, 'loadNovemberPhoto(e.dataTransfer.files[0]);');
 
-if (novemberDropZone && novemberPhoto) {
+    // Keep the cover photo independent from the 12-photo wreath.
+    const oldHeroState = "    heroImg: '',";
+    if (html.split(oldHeroState).length - 1 !== 1) throw new Error('Top-photo state marker was not found.');
+    html = html.replace(oldHeroState, "    heroImg: document.querySelector('#cover-media-slot img')?.src || '',");
 
-  function loadNovemberPhoto(file) {
-    if (!file || !file.type.startsWith('image/')) return;
+    const oldCoverRender = "renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg || firstUploaded, 'cover', 420, 420);";
+    if (html.split(oldCoverRender).length - 1 !== 1) throw new Error('Top-photo render marker was not found.');
+    html = html.replace(oldCoverRender, "renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg, 'cover', 420, 420);");
 
-    const reader = new FileReader();
-
-    reader.onload = () => {
-  novemberPhoto.setAttribute('src', reader.result);
-  novemberPhoto.style.display = 'block';
-  alert('November photo loaded! 💜');
-};
-
-reader.onerror = () => {
-  alert('Could not read this image. Please try another PNG.');
-};
-
-    reader.readAsDataURL(file);
+    // Let users drop a photo directly on the top Polaroid; the existing Save button embeds it in the HTML.
+    const dropAnchor = "  const universePhotoInput = document.getElementById('universe-photo-input');";
+    const directDrop = `  const heroPhotoFrame = document.getElementById('cover-media-slot');
+  if (heroPhotoFrame) {
+    ['dragenter', 'dragover'].forEach(type => heroPhotoFrame.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      heroPhotoFrame.style.outline = '2px dashed var(--accent-2)';
+      heroPhotoFrame.style.outlineOffset = '4px';
+    }));
+    ['dragleave', 'drop'].forEach(type => heroPhotoFrame.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      heroPhotoFrame.style.outline = '';
+      heroPhotoFrame.style.outlineOffset = '';
+    }));
+    heroPhotoFrame.addEventListener('drop', event => setHeroPhoto(event.dataTransfer.files?.[0]));
   }
 
-  window.addEventListener('dragover', (e) => {
-    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
-      e.preventDefault();
-    }
-  }, true);
+`;
+    if (html.split(dropAnchor).length - 1 !== 1) throw new Error('Top-photo drop insertion point was not found.');
+    html = html.replace(dropAnchor, directDrop + dropAnchor);
 
-  window.addEventListener('drop', (e) => {
-    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-
-    e.preventDefault();
-
- loadNovemberPhoto(e.dataTransfer.files[0]);else {
-  alert('Drop detected, but outside November frame!');
-}
-  }, true);
-}`;
-      const fixedNovember = `// November photo drag and drop — scoped only to the November photo frame.
-const novemberDropZone = document.getElementById('november-drop-zone');
-const novemberPhoto = document.getElementById('november-memory-photo');
-if (novemberDropZone && novemberPhoto) {
-  function loadNovemberPhoto(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => { novemberPhoto.setAttribute('src', reader.result); novemberPhoto.style.display = 'block'; };
-    reader.onerror = () => alert('Could not read this image. Please try another one.');
-    reader.readAsDataURL(file);
+    frame.srcdoc = html;
+  } catch (error) {
+    console.error('My Little Universe failed to initialize:', error);
+    frame.style.display = 'none';
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'The website could not initialize: ' + error.message;
   }
-  ['dragenter','dragover'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-  ['dragleave','drop'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-  novemberDropZone.addEventListener('drop', e => { const file=e.dataTransfer?.files?.[0]; if(file) loadNovemberPhoto(file); });
-}`;
-      let repairedSource = mainScript.textContent;
-      if (repairedSource.includes(brokenNovember)) {
-        repairedSource = repairedSource.replace(brokenNovember, fixedNovember);
-        repairedSource = repairedSource.replace("    heroImg: '',", "    heroImg: document.querySelector('#cover-media-slot img')?.src || '',");
-        repairedSource = repairedSource.replace("renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg || firstUploaded, 'cover', 420, 420);", "renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg, 'cover', 420, 420);");
-        const repairedScript = doc.createElement('script');
-        repairedScript.textContent = repairedSource;
-        doc.body.appendChild(repairedScript);
-        mainScript.remove();
-      }
-    }
-
-    const caption = doc.querySelector('.hero-polaroid-cap');
-    if (caption) caption.textContent = 'Madamji & Zeno ♡';
-
-    const controls = doc.createElement('div');
-    controls.id = 'hero-photo-controls';
-    controls.style.cssText = 'max-width:360px;margin:10px auto 24px;padding:14px 16px;border:1.5px dashed var(--accent-2);border-radius:16px;background:var(--card-bg);text-align:center;color:var(--ink-soft);font-size:12px;line-height:1.6;';
-    controls.innerHTML = '<label for="hero-top-photo-input" class="action-btn primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;">♡ Choose top photo</label><input id="hero-top-photo-input" type="file" accept="image/*" hidden><div style="margin-top:7px;">Or drag and drop directly onto the Polaroid photo</div><div id="hero-top-photo-status" role="status" style="margin-top:5px;color:var(--accent);font-weight:600;">Madamji &amp; Zeno ♡</div><button id="hero-top-photo-save" class="action-btn" type="button" style="margin-top:9px;">↓ Save HTML with this photo embedded</button>';
-    stage.parentNode.insertBefore(controls, stage.nextSibling);
-
-    const input = doc.getElementById('hero-top-photo-input');
-    const save = doc.getElementById('hero-top-photo-save');
-    const status = doc.getElementById('hero-top-photo-status');
-
-    function applyPhoto(dataUrl) {
-      let img = slot.querySelector('img');
-      if (!img) {
-        slot.innerHTML = '';
-        img = doc.createElement('img');
-        img.alt = 'Memory';
-        slot.appendChild(img);
-      }
-      img.src = dataUrl;
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'cover';
-      img.style.objectPosition = 'center 20%';
-      if (status) status.textContent = 'Top photo updated · Madamji & Zeno ♡';
-    }
-
-    function readPhoto(file) {
-      if (!file || !file.type || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = () => applyPhoto(reader.result);
-      reader.onerror = () => { if (status) status.textContent = 'Could not read that image. Try another one.'; };
-      reader.readAsDataURL(file);
-    }
-
-    input.addEventListener('change', () => {
-      readPhoto(input.files && input.files[0]);
-      input.value = '';
-    });
-
-    [slot, controls].forEach(target => {
-      ['dragenter','dragover'].forEach(type => target.addEventListener(type, event => {
-        event.preventDefault();
-        event.stopPropagation();
-        target.style.outline = '2px dashed var(--accent-2)';
-        target.style.outlineOffset = '4px';
-      }));
-      ['dragleave','drop'].forEach(type => target.addEventListener(type, event => {
-        event.preventDefault();
-        event.stopPropagation();
-        target.style.outline = '';
-        target.style.outlineOffset = '';
-      }));
-      target.addEventListener('drop', event => readPhoto(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]));
-    });
-
-    save.addEventListener('click', () => {
-      try {
-        let html = '<!DOCTYPE html>\\n' + doc.documentElement.outerHTML;
-        html = html.replace("    heroImg: '',", "    heroImg: document.querySelector('#cover-media-slot img')?.src || '',");
-        html = html.replace("renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg || firstUploaded, 'cover', 420, 420);", "renderMediaInto(document.getElementById('cover-media-slot'), STATE.heroImg || STATE.coverImg, 'cover', 420, 420);");
-
-        const oldNovember = `// November photo drag and drop
-const novemberDropZone = document.getElementById('november-drop-zone');
-const novemberPhoto = document.getElementById('november-memory-photo');
-
-if (novemberDropZone && novemberPhoto) {
-
-  function loadNovemberPhoto(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-  novemberPhoto.setAttribute('src', reader.result);
-  novemberPhoto.style.display = 'block';
-  alert('November photo loaded! 💜');
-};
-
-reader.onerror = () => {
-  alert('Could not read this image. Please try another PNG.');
-};
-
-    reader.readAsDataURL(file);
-  }
-
-  window.addEventListener('dragover', (e) => {
-    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
-      e.preventDefault();
-    }
-  }, true);
-
-  window.addEventListener('drop', (e) => {
-    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-
-    e.preventDefault();
-
- loadNovemberPhoto(e.dataTransfer.files[0]);else {
-  alert('Drop detected, but outside November frame!');
-}
-  }, true);
-}`;
-        const fixedNovember = `// November photo drag and drop — scoped only to the November photo frame.
-const novemberDropZone = document.getElementById('november-drop-zone');
-const novemberPhoto = document.getElementById('november-memory-photo');
-if (novemberDropZone && novemberPhoto) {
-  function loadNovemberPhoto(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => { novemberPhoto.setAttribute('src', reader.result); novemberPhoto.style.display = 'block'; };
-    reader.onerror = () => alert('Could not read this image. Please try another one.');
-    reader.readAsDataURL(file);
-  }
-  ['dragenter','dragover'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-  ['dragleave','drop'].forEach(type => novemberDropZone.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-  novemberDropZone.addEventListener('drop', e => { const file=e.dataTransfer?.files?.[0]; if(file) loadNovemberPhoto(file); });
-}`;
-        if (html.includes(oldNovember)) html = html.replace(oldNovember, fixedNovember);
-
-        const persistentEditor = `<script>
-(() => {
-  const slot = document.getElementById('cover-media-slot');
-  const input = document.getElementById('hero-top-photo-input');
-  const save = document.getElementById('hero-top-photo-save');
-  const status = document.getElementById('hero-top-photo-status');
-  if (!slot || !input || !save) return;
-  const setPhoto = file => {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      let img = slot.querySelector('img');
-      if (!img) { slot.innerHTML = ''; img = document.createElement('img'); img.alt = 'Memory'; slot.appendChild(img); }
-      img.src = reader.result; img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover'; img.style.objectPosition = 'center 20%';
-      if (status) status.textContent = 'Top photo updated · Madamji & Zeno ♡';
-    };
-    reader.readAsDataURL(file);
-  };
-  input.addEventListener('change', () => { setPhoto(input.files && input.files[0]); input.value = ''; });
-  [slot, document.getElementById('hero-photo-controls')].filter(Boolean).forEach(target => {
-    ['dragenter','dragover'].forEach(type => target.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-    ['dragleave','drop'].forEach(type => target.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); }));
-    target.addEventListener('drop', e => setPhoto(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
-  });
-  save.addEventListener('click', () => {
-    let html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
-    const embedded = window.__EMBEDDED_UNIVERSE_PHOTOS__ || {};
-    const textEdits = {};
-    document.querySelectorAll('[data-editable-text-id]').forEach(el => { textEdits[el.dataset.editableTextId] = el.textContent; });
-    const payloadData = { ...embedded, hero: slot.querySelector('img')?.src || '', textEdits };
-    const payload = '<scr' + 'ipt>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ' + JSON.stringify(payloadData).replace(/</g, '\\\\u003c') + ';</scr' + 'ipt>';
-    const marker = '<script>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ';
-    const payloadStart = html.indexOf(marker);
-    if (payloadStart >= 0) {
-      const payloadEnd = html.indexOf(';</script>', payloadStart);
-      if (payloadEnd >= 0) html = html.slice(0, payloadStart) + payload + html.slice(payloadEnd + 10);
-    } else {
-      html = html.replace('</head>', payload + '</head>');
-    }
-    const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-    const a = document.createElement('a'); a.href = url; a.download = 'My_Little_Universe_With_Photos.html'; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    if (status) status.textContent = 'Saved! The downloaded HTML contains the photo ♡';
-  });
-})();
-<\\/script>`;
-        if (!html.includes('id="hero-top-photo-input"')) throw new Error('Photo controls missing from saved page.');
-        if (!html.includes('hero-top-photo-save')) throw new Error('Save control missing from saved page.');
-        if (!html.includes('hero-top-photo-persistent-editor')) {
-          html = html.replace('</body>', persistentEditor + '</body>');
-        }
-        const embedded = frame.contentWindow.__EMBEDDED_UNIVERSE_PHOTOS__ || {};
-        const textEdits = {};
-        doc.querySelectorAll('[data-editable-text-id]').forEach(el => { textEdits[el.dataset.editableTextId] = el.textContent; });
-        const payloadData = { ...embedded, hero: slot.querySelector('img')?.src || '', textEdits };
-        const payload = '<scr' + 'ipt>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ' + JSON.stringify(payloadData).replace(/</g, '\\u003c') + ';</scr' + 'ipt>';
-        const marker = '<script>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ';
-        const payloadStart = html.indexOf(marker);
-        if (payloadStart >= 0) {
-          const payloadEnd = html.indexOf(';</script>', payloadStart);
-          if (payloadEnd >= 0) html = html.slice(0, payloadStart) + payload + html.slice(payloadEnd + 10);
-        } else {
-          html = html.replace('</head>', payload + '</head>');
-        }
-
-        const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-        const a = doc.createElement('a');
-        a.href = url;
-        a.download = 'My_Little_Universe_With_Photos.html';
-        doc.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        status.textContent = 'Saved! The downloaded HTML has your photo embedded ♡';
-      } catch (error) {
-        console.error(error);
-        status.textContent = 'Could not save the HTML. Please try again.';
-      }
-    });
-  });
 })();
 </script>
 </body>
