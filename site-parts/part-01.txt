@@ -773,6 +773,7 @@
   .tonearm.engaged { transform: rotate(7deg); }
 
   .vinyl-polaroid {
+    display: none;
     position: absolute;
     width: 112px;
     background: var(--polaroid-bg);
