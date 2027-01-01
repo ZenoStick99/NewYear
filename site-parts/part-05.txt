@@ -15,8 +15,8 @@ o7ijEgiJ5B6VRcuIIAZgF96oa/BLLleoByDT0BXnAIGDwTxNU3b4DlgQCSJoFtQBgZ2+9DXdWQ5z1nj3
         <div class="month-text-col">
           <div class="month-label"><span data-editable-text-id="72" contenteditable="true" spellcheck="false">December</span></div>
           <div class="month-note-wrap">
-            <p class="month-note month-note-ghost" aria-hidden="true"><span data-editable-text-id="73" contenteditable="true" spellcheck="false">Two months of us, and a whole new year waiting ahead. We may have only one picture together for now, but there are already so many moments worth keeping.</span></p>
-            <p class="month-note month-note-live">Two months of us, and a whole new year waiting ahead. We may have only one picture together for now, but there are already so many moments worth keeping.</p>
+            <p class="month-note month-note-ghost" aria-hidden="true"><span data-editable-text-id="73" contenteditable="true" spellcheck="false">Two months of us, and a whole new year waiting ahead. Even across the distance, we've made countless little memories, shared endless smiles, and created a little world of our own. Here's to everything still waiting for us. ♡</span></p>
+            <p class="month-note month-note-live">Two months of us, and a whole new year waiting ahead. Even across the distance, we've made countless little memories, shared endless smiles, and created a little world of our own. Here's to everything still waiting for us. ♡</p>
           </div>
           <div class="month-hint"><span data-editable-text-id="74" contenteditable="true" spellcheck="false">✨ Tap photo to flip for hidden note</span></div>
         </div>
