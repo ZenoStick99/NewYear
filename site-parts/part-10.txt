@@ -936,7 +936,7 @@ promiseText.contentEditable = 'false';
   applyEmbeddedTextEdits(window.__PENDING_EMBEDDED_TEXT_EDITS__);
   // Move the original scratch-card promise into the My Little Universe heading.
   const universePromiseTitle = document.getElementById('universe-promise-title');
-  if (universePromiseTitle) universePromiseTitle.textContent = STATE.promise || '';
+  if (universePromiseTitle) universePromiseTitle.textContent = STATE.promise ? `"${STATE.promise}"` : '';
   const scratchPromiseText = document.getElementById('scratch-promise');
   if (scratchPromiseText) scratchPromiseText.textContent = '';
   // Freeze text after saved edits are restored and editable IDs are assigned.
