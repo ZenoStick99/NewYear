@@ -775,7 +775,9 @@ if (promiseText) promiseText.contentEditable = 'false';
     if (d.nyLetter) STATE.letter = d.nyLetter;
     else if (d.msg) STATE.letter = d.msg;
     if (d.nyPromise) STATE.promise = d.nyPromise;
-    if (d.nyQuote) STATE.quote = d.nyQuote;
+    STATE.quote = 'Different places, one little world of ours. Here’s to 2027. ♡';
+    const doilyQuoteNode = document.getElementById('doily-quote');
+    if (doilyQuoteNode) doilyQuoteNode.textContent = STATE.quote;
     if (Array.isArray(d.nyMoments) && d.nyMoments.length) {
       STATE.moments = d.nyMoments.map((m, i) => {
         const mKey = String(m.month || '').trim().toLowerCase().slice(0, 3);
@@ -941,6 +943,8 @@ if (promiseText) promiseText.contentEditable = 'false';
   if (scratchPromiseText) scratchPromiseText.textContent = STATE.promise || '';
   const scratchBadge = document.querySelector('.scratch-badge');
   if (scratchBadge) scratchBadge.textContent = '';
+  const finalDoilyQuote = document.getElementById('doily-quote');
+  if (finalDoilyQuote) finalDoilyQuote.textContent = 'Different places, one little world of ours. Here’s to 2027. ♡';
   // Freeze text after saved edits are restored and editable IDs are assigned.
   document.querySelectorAll('[contenteditable]').forEach(el => {
     el.setAttribute('contenteditable', 'false');
