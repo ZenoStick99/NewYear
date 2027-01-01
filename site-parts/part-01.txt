@@ -1670,8 +1670,6 @@ html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grays
         <div class="vibe-sec-lbl"><span data-editable-text-id="12" contenteditable="true" spellcheck="false">Soundtrack &amp; Music</span></div>
         <div class="vibe-opts" id="live-music-opts">
           <button type="button" class="vibe-opt active" data-live-track="0"><span data-editable-text-id="13" contenteditable="true" spellcheck="false">🍓 We Fell in Love in October</span></button>
-          <button type="button" class="vibe-opt" data-live-track="1"><span data-editable-text-id="14" contenteditable="true" spellcheck="false">✨ Starlight Music Box</span></button>
-          <button type="button" class="vibe-opt" data-live-track="2"><span data-editable-text-id="15" contenteditable="true" spellcheck="false">🎻 Warm Strings Serenade</span></button>
         </div>
       </div>
     </div>
