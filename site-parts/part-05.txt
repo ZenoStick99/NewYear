@@ -25,7 +25,7 @@ o7ijEgiJ5B6VRcuIIAZgF96oa/BLLleoByDT0BXnAIGDwTxNU3b4DlgQCSJoFtQBgZ2+9DXdWQ5z1nj3
 
   <!-- ================= CUTE 2026 MEMORY RECEIPT ================= -->
   <section class="receipt-section reveal in-view" id="chapter-receipt">
-    <div class="receipt-card stamped" id="receipt-card" role="button" tabindex="0" title="Tap to stamp!">
+    <div class="receipt-card" id="receipt-card" role="button" tabindex="0" title="Tap to stamp!">
       <div class="receipt-bow">
         <svg class="sticker-img" style="display:block;width:100%;" viewBox="0 0 120 110" fill="none" aria-hidden="true">
           <path d="M58 46 C38 14, 10 22, 16 46 C22 66, 46 58, 58 50 Z" fill="#F7C5D6" stroke="#C97A96" stroke-width="2.6"></path>
