@@ -105,7 +105,9 @@ I loveeeee Youuuu sooooooo Muchhhhhh 😭💌&nbsp;
     <div class="section-header" style="margin-bottom:18px;">
       <h2 class="wrap-title" style="font-size:clamp(30px,5.5vw,44px);"><span data-editable-text-id="113" contenteditable="true" spellcheck="false">My Little Universe</span></h2>
       <p class="wrap-sub"><span data-editable-text-id="114" contenteditable="true" spellcheck="false">&nbsp;you ♡</span></p>
-          <div class="wreath-stage" id="wreath-stage" title="Drop image files here to add them" style="">
+    </div>
+
+    <div class="wreath-stage" id="wreath-stage" title="A circle of memories" style="">
       <div class="doily-center">
         <svg class="doily-svg" id="doily-svg" viewBox="0 0 320 320" fill="none">
           <defs>
