@@ -86,7 +86,7 @@ I loveeeee Youuuu sooooooo Muchhhhhh 😭💌&nbsp;
           <h3 class="panel-title"><span data-editable-text-id="108" contenteditable="true" spellcheck="false">Scratch Your 2027 Promise</span></h3>
           <div class="scratch-wrap" id="scratch-wrap">
             <div class="scratch-under">
-              <div class="scratch-badge"><span data-editable-text-id="109" contenteditable="true" spellcheck="false">✦ Unlocked for 2027 ✦</span></div>
+              <div class="scratch-badge" aria-hidden="true"></div>
               <div class="scratch-promise" id="scratch-promise" aria-hidden="true"></div>
             </div>
             <canvas id="scratch-canvas" width="522" height="220" style="opacity: 0;"></canvas>
