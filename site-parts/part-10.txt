@@ -141,7 +141,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     document.getElementById('letter-greeting').textContent = `Dear ${STATE.to},`;
     document.getElementById('letter-body').textContent = STATE.letter;
     document.getElementById('letter-sign').textContent = `— ${STATE.from} ✦`;
-    document.getElementById('scratch-promise').textContent = `"${STATE.promise}"`;
+    document.getElementById('scratch-promise').textContent = '';
     document.getElementById('doily-quote').textContent = STATE.quote;
 
     // Render Timeline with cute stitched button & polka-dot star patches
@@ -479,7 +479,7 @@ promiseText.contentEditable = 'false';
   scratchCanvas.addEventListener('pointerdown', (e) => { scratching = true; scratchAt(e.clientX, e.clientY); });
   window.addEventListener('pointerup', () => { scratching = false; });
   scratchCanvas.addEventListener('pointermove', (e) => { if (scratching) scratchAt(e.clientX, e.clientY); });
-  document.getElementById('scratch-reset-btn').addEventListener('click', initScratchFoil);
+
 
   /* =====================================================================
      7. COZY ASMR SFX + HEART/SPARKLE TRAIL + FIREWORKS
@@ -934,6 +934,11 @@ promiseText.contentEditable = 'false';
   hydrateUI();
   installEditableText();
   applyEmbeddedTextEdits(window.__PENDING_EMBEDDED_TEXT_EDITS__);
+  // Move the original scratch-card promise into the My Little Universe heading.
+  const universePromiseTitle = document.getElementById('universe-promise-title');
+  if (universePromiseTitle) universePromiseTitle.textContent = STATE.promise || '';
+  const scratchPromiseText = document.getElementById('scratch-promise');
+  if (scratchPromiseText) scratchPromiseText.textContent = '';
   // Freeze text after saved edits are restored and editable IDs are assigned.
   document.querySelectorAll('[contenteditable]').forEach(el => {
     el.setAttribute('contenteditable', 'false');
