@@ -939,6 +939,8 @@ if (promiseText) promiseText.contentEditable = 'false';
   // Keep the section heading intact; the promise belongs inside the scratch card.
   const universePromiseTitle = document.getElementById('universe-promise-title');
   if (universePromiseTitle) universePromiseTitle.textContent = 'My Little Universe';
+  const universeSubtitle = document.querySelector('#chapter-finale .wrap-sub');
+  if (universeSubtitle) universeSubtitle.textContent = 'you ♡';
   const scratchPromiseText = document.getElementById('scratch-promise');
   if (scratchPromiseText) scratchPromiseText.textContent = STATE.promise || '';
   const scratchBadge = document.querySelector('.scratch-badge');
