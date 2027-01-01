@@ -231,21 +231,8 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
       btn.dataset.photoIndex = String(i);
       btn.style.left = (50 + Math.cos(angle) * radiusPct) + '%';
       btn.style.top = (50 + Math.sin(angle) * radiusPct) + '%';
-      btn.setAttribute('role', 'button');
-      btn.setAttribute('tabindex', '0');
-      btn.setAttribute('aria-label', `Replace photo ${i + 1}: ${item.cap}`);
-      btn.title = `Drop a photo here, or click to replace photo ${i + 1}`;
-      btn.addEventListener('click', () => {
-        window.universeTargetIndex = i;
-        universePhotoInput.multiple = false;
-        universePhotoInput.click();
-      });
-      btn.addEventListener('dragover', event => { event.preventDefault(); event.stopPropagation(); btn.style.outline = '3px dashed var(--accent-2)'; });
-      btn.addEventListener('dragleave', () => { btn.style.outline = ''; });
-      btn.addEventListener('drop', event => {
-        event.preventDefault(); event.stopPropagation(); btn.style.outline = '';
-        addUniverseFiles(event.dataTransfer.files, i);
-      });
+      btn.setAttribute('role', 'img');
+      btn.setAttribute('aria-label', item.cap);
       renderMediaInto(btn, item.img, item.scene, 220, 220, false);
       wreathStage.appendChild(btn);
     });
