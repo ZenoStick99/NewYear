@@ -141,7 +141,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     document.getElementById('letter-greeting').textContent = `Dear ${STATE.to},`;
     document.getElementById('letter-body').textContent = STATE.letter;
     document.getElementById('letter-sign').textContent = `— ${STATE.from} ✦`;
-    document.getElementById('scratch-promise').textContent = '';
+    document.getElementById('scratch-promise').textContent = STATE.promise || '';
     const scratchBadge = document.querySelector('.scratch-badge');
     if (scratchBadge) scratchBadge.textContent = '';
     document.getElementById('doily-quote').textContent = STATE.quote;
@@ -934,11 +934,11 @@ if (promiseText) promiseText.contentEditable = 'false';
   hydrateUI();
   installEditableText();
   applyEmbeddedTextEdits(window.__PENDING_EMBEDDED_TEXT_EDITS__);
-  // Move the original scratch-card promise into the My Little Universe heading.
+  // Keep the section heading intact; the promise belongs inside the scratch card.
   const universePromiseTitle = document.getElementById('universe-promise-title');
-  if (universePromiseTitle) universePromiseTitle.textContent = STATE.promise ? `"${STATE.promise}"` : '';
+  if (universePromiseTitle) universePromiseTitle.textContent = 'My Little Universe';
   const scratchPromiseText = document.getElementById('scratch-promise');
-  if (scratchPromiseText) scratchPromiseText.textContent = '';
+  if (scratchPromiseText) scratchPromiseText.textContent = STATE.promise || '';
   const scratchBadge = document.querySelector('.scratch-badge');
   if (scratchBadge) scratchBadge.textContent = '';
   // Freeze text after saved edits are restored and editable IDs are assigned.
