@@ -13,7 +13,7 @@
   const files=["site-parts/part-01.txt","site-parts/part-02.txt","site-parts/part-03.txt","site-parts/part-04.txt","site-parts/part-05.txt","site-parts/part-06.txt","site-parts/part-07.txt","site-parts/part-08.txt","site-parts/part-09.txt","site-parts/part-10.txt"];
   try{
     const responses=await Promise.all(files.map(async path=>{
-      const response=await fetch("./"+path+"?v=20270101o",{cache:"no-store"});
+      const response=await fetch("./"+path+"?v=20270101p",{cache:"no-store"});
       if(!response.ok) throw new Error("Could not load "+path);
       return response.text();
     }));
