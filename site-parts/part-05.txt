@@ -80,13 +80,6 @@ I loveeeee Youuuu sooooooo Muchhhhhh 😭💌&nbsp;
         </div>
       </div>
 
-      <div class="hero-photo-uploader" id="hero-photo-drop" style="max-width:360px;margin:8px auto 22px;padding:12px 16px;border:1.5px dashed var(--accent-2);border-radius:16px;background:var(--card-bg);text-align:center;color:var(--ink-soft);font-size:12px;line-height:1.5;">
-        <label for="hero-photo-input" class="action-btn primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;"><span data-editable-text-id="104" contenteditable="true" spellcheck="false">♡ Upload top photo</span></label>
-        <input id="hero-photo-input" type="file" accept="image/*" hidden="">
-        <div style="margin-top:7px;"><span data-editable-text-id="105" contenteditable="true" spellcheck="false">Or drag and drop a photo here</span></div>
-        <div id="hero-photo-status" style="margin-top:4px;color:var(--accent);font-weight:600;"><span data-editable-text-id="106" contenteditable="true" spellcheck="false">Top photo · Madamji &amp; Zeno ♡</span></div>
-      </div>
-
       <div class="scratch-panel">
         <div>
           <div class="panel-tag"><span data-editable-text-id="107" contenteditable="true" spellcheck="false"></span></div>
@@ -112,15 +105,7 @@ I loveeeee Youuuu sooooooo Muchhhhhh 😭💌&nbsp;
     <div class="section-header" style="margin-bottom:18px;">
       <h2 class="wrap-title" style="font-size:clamp(30px,5.5vw,44px);"><span data-editable-text-id="113" contenteditable="true" spellcheck="false">My Little Universe</span></h2>
       <p class="wrap-sub"><span data-editable-text-id="114" contenteditable="true" spellcheck="false">&nbsp;you ♡</span></p>
-      <div style="margin:14px auto 0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
-        <label for="universe-photo-input" class="action-btn primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;"><span data-editable-text-id="115" contenteditable="true" spellcheck="false">♡ Choose photos</span></label>
-        <input id="universe-photo-input" type="file" accept="image/*" multiple="" hidden="">
-        <button class="action-btn" id="save-universe-file" type="button" style="display:inline-flex;align-items:center;gap:8px;"><span data-editable-text-id="116" contenteditable="true" spellcheck="false">↓ Save website with photos</span></button>
-        <span id="universe-photo-status" style="font-size:12px;color:var(--muted);width:100%;text-align:center;"><span data-editable-text-id="117" contenteditable="true" spellcheck="false"></span></span>
-      </div>
-    </div>
-
-    <div class="wreath-stage" id="wreath-stage" title="Drop image files here to add them" style="">
+          <div class="wreath-stage" id="wreath-stage" title="Drop image files here to add them" style="">
       <div class="doily-center">
         <svg class="doily-svg" id="doily-svg" viewBox="0 0 320 320" fill="none">
           <defs>
