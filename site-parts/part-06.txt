@@ -2,6 +2,8 @@ WtaQ/j8KMq6MIkMLC3kCbHYLQfTAInAJ7utUUf8A9sjQ/Kuvpt4OQQ4Frq0ufl/rp08X9o9Mjkc3pz6N
 
     <div class="finale-actions">
       <button class="action-btn primary" id="fireworks-btn"><span data-editable-text-id="119" contenteditable="true" spellcheck="false">🎆 Launch 2027 Fireworks</span></button>
+      <button class="action-btn" id="story-card-btn" style="display:none !important;" aria-hidden="true" tabindex="-1"><span data-editable-text-id="120" contenteditable="true" spellcheck="false">📸 Save 9:16 Story Card</span></button>
+      <button class="action-btn" id="replay-btn" style="display:none !important;" aria-hidden="true" tabindex="-1"><span data-editable-text-id="121" contenteditable="true" spellcheck="false">↺ Replay Scrapbook</span></button>
     </div>
 
     <div class="brand-foot"><span data-editable-text-id="122" contenteditable="true" spellcheck="false">Made with love · Zeno ♡</span></div>
