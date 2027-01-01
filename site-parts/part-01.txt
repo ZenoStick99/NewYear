@@ -1810,8 +1810,8 @@ html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grays
           <div class="track-row">
             <button class="play-big-btn" id="main-play-btn" aria-label="Play Soundtrack">❚❚</button>
             <div class="track-meta">
-              <div class="track-title" id="track-title"><span data-editable-text-id="31" contenteditable="true" spellcheck="false">Midnight Piano Waltz</span></div>
-              <div class="track-sub"><span data-editable-text-id="32" contenteditable="true" spellcheck="false">Plays softly while you scroll our scrapbook</span></div>
+              <div class="track-title" id="track-title"><span data-editable-text-id="31" contenteditable="true" spellcheck="false">We Fell in Love in October</span></div>
+              <div class="track-sub"><span data-editable-text-id="32" contenteditable="true" spellcheck="false">this song is made for us ig🤌🏻</span></div>
             </div>
             <div class="eq-bars playing" id="eq-bars">
               <span class="eq-bar"></span>
