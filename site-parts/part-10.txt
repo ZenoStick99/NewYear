@@ -424,9 +424,7 @@ const promiseText = document.querySelector(
   '#scratch-promise [contenteditable]'
 );
 
-promiseText.contentEditable = 'false';
-
-promiseText.contentEditable = 'false';
+if (promiseText) promiseText.contentEditable = 'false';
   const scratchCanvas = document.getElementById('scratch-canvas');
   const sCtx = scratchCanvas.getContext('2d');
   const scratchStatus = document.getElementById('scratch-status');
