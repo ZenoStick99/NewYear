@@ -1623,7 +1623,7 @@ html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grays
 <canvas id="fx-canvas" width="587" height="533"></canvas>
 
 <!-- Tap-to-Unwrap Coquette Ribbon Curtain -->
-<div class="unwrap-overlay unwrapped" id="unwrap-overlay" role="button" tabindex="0" aria-label="Tap to unwrap your 2026 scrapbook" style="display: none;">
+<div class="unwrap-overlay" id="unwrap-overlay" role="button" tabindex="0" aria-label="Tap to unwrap your 2026 scrapbook">
   <div class="ribbon-h"></div>
   <div class="ribbon-v"></div>
   <div class="unwrap-card">
