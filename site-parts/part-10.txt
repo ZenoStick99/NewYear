@@ -144,7 +144,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     document.getElementById('scratch-promise').textContent = STATE.promise || '';
     const scratchBadge = document.querySelector('.scratch-badge');
     if (scratchBadge) scratchBadge.textContent = '';
-    document.getElementById('doily-quote').textContent = STATE.quote;
+    document.getElementById('doily-quote').textContent = 'Different places, one little world of ours. Here’s to 2027. ♡';
 
     // Render Timeline with cute stitched button & polka-dot star patches
     const DOODLES = [
