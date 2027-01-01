@@ -231,21 +231,9 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
       btn.dataset.photoIndex = String(i);
       btn.style.left = (50 + Math.cos(angle) * radiusPct) + '%';
       btn.style.top = (50 + Math.sin(angle) * radiusPct) + '%';
-      btn.setAttribute('role', 'button');
-      btn.setAttribute('tabindex', '0');
-      btn.setAttribute('aria-label', `Replace photo ${i + 1}: ${item.cap}`);
-      btn.title = `Drop a photo here, or click to replace photo ${i + 1}`;
-      btn.addEventListener('click', () => {
-        window.universeTargetIndex = i;
-        universePhotoInput.multiple = false;
-        universePhotoInput.click();
-      });
-      btn.addEventListener('dragover', event => { event.preventDefault(); event.stopPropagation(); btn.style.outline = '3px dashed var(--accent-2)'; });
-      btn.addEventListener('dragleave', () => { btn.style.outline = ''; });
-      btn.addEventListener('drop', event => {
-        event.preventDefault(); event.stopPropagation(); btn.style.outline = '';
-        addUniverseFiles(event.dataTransfer.files, i);
-      });
+      btn.setAttribute('role', 'img');
+      btn.setAttribute('aria-label', item.cap);
+      btn.title = item.cap;
       renderMediaInto(btn, item.img, item.scene, 220, 220, false);
       wreathStage.appendChild(btn);
     });
@@ -438,18 +426,7 @@ const promiseText = document.querySelector(
 
 promiseText.contentEditable = 'false';
 
-scratchWrap.addEventListener('dblclick', (event) => {
-  if (!event.altKey) return;
-
-  scratchWrap.classList.add('editing');
-  promiseText.contentEditable = 'true';
-  promiseText.focus();
-});
-
-promiseText.addEventListener('blur', () => {
-  promiseText.contentEditable = 'false';
-  scratchWrap.classList.remove('editing');
-});
+promiseText.contentEditable = 'false';
   const scratchCanvas = document.getElementById('scratch-canvas');
   const sCtx = scratchCanvas.getContext('2d');
   const scratchStatus = document.getElementById('scratch-status');
@@ -961,64 +938,19 @@ promiseText.addEventListener('blur', () => {
       event.preventDefault(); event.stopPropagation();
       universeStage.style.outline = ''; universeStage.style.outlineOffset = '';
     }));
-    universeStage.addEventListener('drop', event => addUniverseFiles(event.dataTransfer.files));
+    universeStage.addEventListener('drop', event => { event.preventDefault(); event.stopPropagation(); });
   }
   const saveUniverseFile = document.getElementById('save-universe-file');
-// November photo drag and drop
-const novemberDropZone = document.getElementById('november-drop-zone');
-const novemberPhoto = document.getElementById('november-memory-photo');
-
-if (novemberDropZone && novemberPhoto) {
-  function loadNovemberPhoto(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      novemberPhoto.setAttribute('src', reader.result);
-      novemberPhoto.style.display = 'block';
-      alert('November photo loaded! 💜');
-    };
-    reader.onerror = () => alert('Could not read this image. Please try another image.');
-    reader.readAsDataURL(file);
-  }
-
-  novemberDropZone.addEventListener('dragover', e => {
-    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault();
-  });
-  novemberDropZone.addEventListener('drop', e => {
-    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-    e.preventDefault();
-    loadNovemberPhoto(e.dataTransfer.files[0]);
-  });
-}
-
-if (saveUniverseFile) saveUniverseFile.addEventListener('click', () => {
-    try {
-      const photos = { hero: STATE.heroImg || '', moments: STATE.moments.map(m => m.img || '') };
-      const textEdits = {};
-      document.querySelectorAll('[data-editable-text-id]').forEach(el => { textEdits[el.dataset.editableTextId] = el.textContent; });
-      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const payloadData = { ...photos, textEdits };
-      const payload = '<script>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ' + JSON.stringify(payloadData).replace(/</g, '\\u003c') + ';</scr' + 'ipt>';
-      const embeddedPattern = /<script>window\.__EMBEDDED_UNIVERSE_PHOTOS__ = .*?;<\/script>/s;
-      const savedHtml = embeddedPattern.test(html)
-        ? html.replace(embeddedPattern, payload)
-        : html.replace('</head>', payload + '</head>');
-      const blob = new Blob([savedHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'My_Little_Universe_With_Photos.html';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      universeStatus.textContent = 'Saved! Open the newly downloaded HTML — your photos are embedded inside it ♡';
-    } catch (err) {
-      console.error(err);
-      universeStatus.textContent = 'Could not create the saved HTML. Please try again.';
-    }
-  });
+// Website is now a fixed, non-editable keepsake; photo-save controls are removed.
   loadUniversePhotos();
   hydrateUI();
   installEditableText();
   applyEmbeddedTextEdits(window.__PENDING_EMBEDDED_TEXT_EDITS__);
+  // Freeze text after saved edits are restored and editable IDs are assigned.
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.setAttribute('contenteditable', 'false');
+    el.setAttribute('spellcheck', 'false');
+  });
   try { window.parent.postMessage({ type: 'CHOTASAGIFT_READY' }, '*'); } catch (e) {}
 })();
 </script>
