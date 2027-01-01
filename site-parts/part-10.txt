@@ -142,6 +142,8 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     document.getElementById('letter-body').textContent = STATE.letter;
     document.getElementById('letter-sign').textContent = `— ${STATE.from} ✦`;
     document.getElementById('scratch-promise').textContent = '';
+    const scratchBadge = document.querySelector('.scratch-badge');
+    if (scratchBadge) scratchBadge.textContent = '';
     document.getElementById('doily-quote').textContent = STATE.quote;
 
     // Render Timeline with cute stitched button & polka-dot star patches
@@ -937,6 +939,8 @@ if (promiseText) promiseText.contentEditable = 'false';
   if (universePromiseTitle) universePromiseTitle.textContent = STATE.promise ? `"${STATE.promise}"` : '';
   const scratchPromiseText = document.getElementById('scratch-promise');
   if (scratchPromiseText) scratchPromiseText.textContent = '';
+  const scratchBadge = document.querySelector('.scratch-badge');
+  if (scratchBadge) scratchBadge.textContent = '';
   // Freeze text after saved edits are restored and editable IDs are assigned.
   document.querySelectorAll('[contenteditable]').forEach(el => {
     el.setAttribute('contenteditable', 'false');
