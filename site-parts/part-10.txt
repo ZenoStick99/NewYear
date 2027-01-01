@@ -813,6 +813,8 @@ if (promiseText) promiseText.contentEditable = 'false';
         };
       });
     }
+    // Keep the December keepsake wording fixed even if an older parent-page payload hydrates the timeline.
+    if (STATE.moments[11]) STATE.moments[11].note = "Two months of us, and a whole new year waiting ahead. Even across the distance, we've made countless little memories, shared endless smiles, and created a little world of our own. Here's to everything still waiting for us. ♡";
     hydrateUI();
   }
 
