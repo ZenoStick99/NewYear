@@ -829,7 +829,7 @@ promiseText.addEventListener('blur', () => {
       span.appendChild(textNode);
     });
     let i = 0;
-    root.querySelectorAll('[contenteditable="true"][data-editable-text-id]').forEach(el => { el.dataset.editableTextId = String(i++); });
+    root.querySelectorAll('[contenteditable="false"][data-editable-text-id]').forEach(el => { el.dataset.editableTextId = String(i++); });
   }
   function applyEmbeddedTextEdits(edits) {
     if (!edits || typeof edits !== 'object') return;
