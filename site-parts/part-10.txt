@@ -161,7 +161,8 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
       const row = document.createElement('article');
       row.id = `month-row-${idx}`;
       row.className = `month-row ${idx % 2 === 1 ? 'flip-order' : ''}`;
-      row.dataset.noteText = item.note || '';
+      const displayNote = String(item.month || '').trim().toLowerCase() === 'december' ? "Two months of us, and a whole new year waiting ahead. Even across the distance, we've made countless little memories, shared endless smiles, and created a little world of our own. Here's to everything still waiting for us. ♡" : (item.note || '');
+      row.dataset.noteText = displayNote;
       row.innerHTML = `
         <div class="month-photo-col">
           <div class="polaroid-scene ${idx % 2 === 0 ? 'tilt-l' : 'tilt-r'}" tabindex="0" role="button" aria-label="Flip ${esc(item.month)} Polaroid">
@@ -186,7 +187,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
         <div class="month-text-col">
           <div class="month-label">${esc(item.month)}</div>
           <div class="month-note-wrap">
-            <p class="month-note month-note-ghost" aria-hidden="true">${esc(item.note)}</p>
+            <p class="month-note month-note-ghost" aria-hidden="true">${esc(displayNote)}</p>
             <p class="month-note month-note-live"></p>
           </div>
           <div class="month-hint">✨ Tap photo to flip for hidden note</div>
