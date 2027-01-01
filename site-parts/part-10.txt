@@ -231,8 +231,21 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
       btn.dataset.photoIndex = String(i);
       btn.style.left = (50 + Math.cos(angle) * radiusPct) + '%';
       btn.style.top = (50 + Math.sin(angle) * radiusPct) + '%';
-      btn.setAttribute('role', 'img');
-      btn.setAttribute('aria-label', item.cap);
+      btn.setAttribute('role', 'button');
+      btn.setAttribute('tabindex', '0');
+      btn.setAttribute('aria-label', `Replace photo ${i + 1}: ${item.cap}`);
+      btn.title = `Drop a photo here, or click to replace photo ${i + 1}`;
+      btn.addEventListener('click', () => {
+        window.universeTargetIndex = i;
+        universePhotoInput.multiple = false;
+        universePhotoInput.click();
+      });
+      btn.addEventListener('dragover', event => { event.preventDefault(); event.stopPropagation(); btn.style.outline = '3px dashed var(--accent-2)'; });
+      btn.addEventListener('dragleave', () => { btn.style.outline = ''; });
+      btn.addEventListener('drop', event => {
+        event.preventDefault(); event.stopPropagation(); btn.style.outline = '';
+        addUniverseFiles(event.dataTransfer.files, i);
+      });
       renderMediaInto(btn, item.img, item.scene, 220, 220, false);
       wreathStage.appendChild(btn);
     });
@@ -829,7 +842,7 @@ promiseText.addEventListener('blur', () => {
       span.appendChild(textNode);
     });
     let i = 0;
-    root.querySelectorAll('[contenteditable="false"][data-editable-text-id]').forEach(el => { el.dataset.editableTextId = String(i++); });
+    root.querySelectorAll('[contenteditable="true"][data-editable-text-id]').forEach(el => { el.dataset.editableTextId = String(i++); });
   }
   function applyEmbeddedTextEdits(edits) {
     if (!edits || typeof edits !== 'object') return;
@@ -874,10 +887,133 @@ promiseText.addEventListener('blur', () => {
       reader.readAsDataURL(file);
     });
   }
-  // Photo upload and save controls are intentionally disabled; the published memories stay fixed.
-  document.querySelectorAll('[data-editable-text-id]').forEach(el => {
-    el.setAttribute('contenteditable', 'false');
-    el.removeAttribute('spellcheck');
+  const heroPhotoInput = document.getElementById('hero-photo-input');
+  const heroPhotoDrop = document.getElementById('hero-photo-drop');
+  const heroPhotoStatus = document.getElementById('hero-photo-status');
+  async function setHeroPhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      heroPhotoStatus.textContent = 'Adding top photo…';
+      STATE.heroImg = await compressUniversePhoto(file);
+      hydrateUI();
+      heroPhotoStatus.textContent = 'Top photo ready · Madamji & Zeno ♡';
+    } catch (err) {
+      console.error(err);
+      heroPhotoStatus.textContent = 'Could not add that photo. Try another image.';
+    }
+  }
+  if (heroPhotoInput) heroPhotoInput.addEventListener('change', async event => {
+    await setHeroPhoto(event.target.files?.[0]);
+    event.target.value = '';
+  });
+  if (heroPhotoDrop) {
+    ['dragenter', 'dragover'].forEach(type => heroPhotoDrop.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      heroPhotoDrop.style.outline = '2px dashed var(--accent-2)';
+      heroPhotoDrop.style.background = 'var(--accent-soft)';
+    }));
+    ['dragleave', 'drop'].forEach(type => heroPhotoDrop.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      heroPhotoDrop.style.outline = '';
+      heroPhotoDrop.style.background = 'var(--card-bg)';
+    }));
+    heroPhotoDrop.addEventListener('drop', event => setHeroPhoto(event.dataTransfer.files?.[0]));
+  }
+
+  const universePhotoInput = document.getElementById('universe-photo-input');
+  const universeStage = document.getElementById('wreath-stage');
+  const universeStatus = document.getElementById('universe-photo-status');
+  async function addUniverseFiles(fileList, startIndex = 0) {
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/')).slice(0, Math.max(0, 12 - startIndex));
+    if (!files.length) return;
+    universeStatus.textContent = 'Adding photos…';
+    try {
+      const images = await Promise.all(files.map(compressUniversePhoto));
+      images.forEach((src, offset) => {
+        const slot = startIndex + offset;
+        if (STATE.moments[slot]) STATE.moments[slot].img = src;
+      });
+      try { localStorage.setItem(UNIVERSE_STORAGE_KEY, JSON.stringify(STATE.moments.map(m => m.img || ''))); } catch (e) { console.warn('Browser cache unavailable; use Save website with photos.', e); }
+      hydrateUI();
+      const end = startIndex + images.length;
+      universeStatus.textContent = startIndex === 0 && images.length > 1
+        ? `${images.length} photos placed in slots 1–${end}. Click any circle to replace just that photo, or drop a photo onto a specific circle. Save the HTML to embed them ♡`
+        : `Photo${images.length === 1 ? '' : 's'} saved to slot${images.length === 1 ? '' : 's'} ${startIndex + 1}${images.length > 1 ? '–' + end : ''}. Click “Save website with photos” to embed them ♡`;
+    } catch (err) {
+      console.error(err);
+      universeStatus.textContent = 'Could not add photos. Try fewer or smaller images.';
+    }
+  }
+  if (universePhotoInput) universePhotoInput.addEventListener('change', async (event) => {
+    const startIndex = Number.isInteger(window.universeTargetIndex) ? window.universeTargetIndex : 0;
+    await addUniverseFiles(event.target.files, startIndex);
+    window.universeTargetIndex = null;
+    universePhotoInput.multiple = true;
+    event.target.value = '';
+  });
+  if (universeStage) {
+    ['dragenter', 'dragover'].forEach(type => universeStage.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      universeStage.style.outline = '2px dashed var(--accent-2)';
+      universeStage.style.outlineOffset = '12px';
+    }));
+    ['dragleave', 'drop'].forEach(type => universeStage.addEventListener(type, event => {
+      event.preventDefault(); event.stopPropagation();
+      universeStage.style.outline = ''; universeStage.style.outlineOffset = '';
+    }));
+    universeStage.addEventListener('drop', event => addUniverseFiles(event.dataTransfer.files));
+  }
+  const saveUniverseFile = document.getElementById('save-universe-file');
+// November photo drag and drop
+const novemberDropZone = document.getElementById('november-drop-zone');
+const novemberPhoto = document.getElementById('november-memory-photo');
+
+if (novemberDropZone && novemberPhoto) {
+  function loadNovemberPhoto(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      novemberPhoto.setAttribute('src', reader.result);
+      novemberPhoto.style.display = 'block';
+      alert('November photo loaded! 💜');
+    };
+    reader.onerror = () => alert('Could not read this image. Please try another image.');
+    reader.readAsDataURL(file);
+  }
+
+  novemberDropZone.addEventListener('dragover', e => {
+    if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault();
+  });
+  novemberDropZone.addEventListener('drop', e => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    loadNovemberPhoto(e.dataTransfer.files[0]);
+  });
+}
+
+if (saveUniverseFile) saveUniverseFile.addEventListener('click', () => {
+    try {
+      const photos = { hero: STATE.heroImg || '', moments: STATE.moments.map(m => m.img || '') };
+      const textEdits = {};
+      document.querySelectorAll('[data-editable-text-id]').forEach(el => { textEdits[el.dataset.editableTextId] = el.textContent; });
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const payloadData = { ...photos, textEdits };
+      const payload = '<script>window.__EMBEDDED_UNIVERSE_PHOTOS__ = ' + JSON.stringify(payloadData).replace(/</g, '\\u003c') + ';</scr' + 'ipt>';
+      const embeddedPattern = /<script>window\.__EMBEDDED_UNIVERSE_PHOTOS__ = .*?;<\/script>/s;
+      const savedHtml = embeddedPattern.test(html)
+        ? html.replace(embeddedPattern, payload)
+        : html.replace('</head>', payload + '</head>');
+      const blob = new Blob([savedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'My_Little_Universe_With_Photos.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      universeStatus.textContent = 'Saved! Open the newly downloaded HTML — your photos are embedded inside it ♡';
+    } catch (err) {
+      console.error(err);
+      universeStatus.textContent = 'Could not create the saved HTML. Please try again.';
+    }
   });
   loadUniversePhotos();
   hydrateUI();
