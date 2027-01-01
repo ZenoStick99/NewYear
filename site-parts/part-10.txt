@@ -124,7 +124,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     renderMediaInto(document.getElementById('vinyl-slot-2'), secondUploaded || STATE.coverImg, 'vinyl2', 240, 240);
 
     // Music & Live Switcher sync
-    trackIdx = Math.max(0, Math.min(3, Number(STATE.trackIdx) || 0));
+    trackIdx = Math.max(0, Math.min(2, Number(STATE.trackIdx) || 0));
     document.getElementById('track-title').textContent = TRACKS[trackIdx].name;
     if (typeof syncVibePickerUI === 'function') syncVibePickerUI();
     const ytWrap = document.getElementById('yt-embed-wrap');
@@ -306,11 +306,8 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
   const TRACKS = [
     { name: 'Midnight Piano Waltz', wave: 'triangle', notes: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66], tempo: 620 },
     { name: 'Starlight Music Box',  wave: 'sine',     notes: [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33], tempo: 460 },
-    { name: 'Warm Strings Serenade',wave: 'sine',     notes: [220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 293.66, 246.94], tempo: 780 },
-    { name: 'We Fell in Love in October', audio: true }
+    { name: 'Warm Strings Serenade',wave: 'sine',     notes: [220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 293.66, 246.94], tempo: 780 }
   ];
-  const octoberAudio = new Audio('https://raw.githubusercontent.com/ZenoStick99/NewYear/main/girl%20in%20red%20-%20we%20fell%20in%20love%20in%20october.mp3');
-  octoberAudio.preload = 'auto';
   let audioCtx = null, isPlaying = false, trackIdx = 0, noteTimer = null, step = 0;
   const vinylEl = document.getElementById('vinyl-record');
   const tonearmEl = document.getElementById('tonearm');
@@ -334,29 +331,12 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
     osc.start(now);
     osc.stop(now + 1.5);
   }
-  function startAudio(restart = false) {
-    clearInterval(noteTimer);
-    if (trackIdx === 3) {
-      isPlaying = true;
-      syncAudioUI();
-      if (restart || octoberAudio.currentTime < 31 || octoberAudio.ended) {
-        const beginOctober = () => {
-          octoberAudio.currentTime = 31;
-          octoberAudio.play().catch(() => { isPlaying = false; syncAudioUI(); });
-        };
-        if (octoberAudio.readyState >= 1) beginOctober();
-        else octoberAudio.addEventListener('loadedmetadata', beginOctober, { once: true });
-      } else {
-        octoberAudio.play().catch(() => { isPlaying = false; syncAudioUI(); });
-      }
-      return;
-    }
-    octoberAudio.pause();
+  function startAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     isPlaying = true;
     syncAudioUI();
-    if (restart) step = 0;
+    clearInterval(noteTimer);
     const t = TRACKS[trackIdx];
     playNote(t.notes[step % t.notes.length], t.wave);
     step++;
@@ -367,14 +347,8 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
       step++;
     }, t.tempo);
   }
-  function stopAudio() {
-    isPlaying = false;
-    clearInterval(noteTimer);
-    octoberAudio.pause();
-    syncAudioUI();
-  }
-  function toggleAudio() { isPlaying ? stopAudio() : startAudio(true); }
-  octoberAudio.addEventListener('ended', () => { isPlaying = false; syncAudioUI(); });
+  function stopAudio() { isPlaying = false; clearInterval(noteTimer); syncAudioUI(); }
+  function toggleAudio() { isPlaying ? stopAudio() : startAudio(); }
   function syncAudioUI() {
     vinylEl.classList.toggle('spinning', isPlaying);
     tonearmEl.classList.toggle('engaged', isPlaying);
@@ -429,7 +403,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
         step = 0;
         document.getElementById('track-title').textContent = TRACKS[trackIdx].name;
         syncVibePickerUI();
-        startAudio(true);
+        startAudio();
       });
     });
     syncVibePickerUI();
