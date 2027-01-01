@@ -305,9 +305,7 @@ WZ+UCCbqxVkVZ7H5XxklWKrcUnlajtrW2kiHUQQtpgGMaKzWYt7yXnsVj0jOwLrsa3mtM58N6irmMpiO
      5. WEB AUDIO ROMANTIC SOUNDTRACK + VINYL SYNC
      ===================================================================== */
   const TRACKS = [
-    { name: 'We Fell in Love in October', audio: true },
-    { name: 'Starlight Music Box',  wave: 'sine',     notes: [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33], tempo: 460 },
-    { name: 'Warm Strings Serenade',wave: 'sine',     notes: [220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 293.66, 246.94], tempo: 780 }
+    { name: 'We Fell in Love in October', audio: true }
   ];
   let audioCtx = null, isPlaying = false, trackIdx = 0, noteTimer = null, step = 0;
   const octoberAudio = new Audio('https://raw.githubusercontent.com/ZenoStick99/NewYear/main/girl%20in%20red%20-%20we%20fell%20in%20love%20in%20october.mp3');
