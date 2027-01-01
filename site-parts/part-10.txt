@@ -928,18 +928,6 @@ promiseText.contentEditable = 'false';
     universePhotoInput.multiple = true;
     event.target.value = '';
   });
-  if (universeStage) {
-    ['dragenter', 'dragover'].forEach(type => universeStage.addEventListener(type, event => {
-      event.preventDefault(); event.stopPropagation();
-      universeStage.style.outline = '2px dashed var(--accent-2)';
-      universeStage.style.outlineOffset = '12px';
-    }));
-    ['dragleave', 'drop'].forEach(type => universeStage.addEventListener(type, event => {
-      event.preventDefault(); event.stopPropagation();
-      universeStage.style.outline = ''; universeStage.style.outlineOffset = '';
-    }));
-    universeStage.addEventListener('drop', event => { event.preventDefault(); event.stopPropagation(); });
-  }
   const saveUniverseFile = document.getElementById('save-universe-file');
 // Website is now a fixed, non-editable keepsake; photo-save controls are removed.
   loadUniversePhotos();
